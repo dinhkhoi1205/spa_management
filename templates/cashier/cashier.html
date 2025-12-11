@@ -1,0 +1,390 @@
+{% extends "layout/base.html" %} {% block title %}Cashier Dashboard{% endblock
+%} {% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Invoice Management</h2>
+</div>
+
+<!-- Completed Appointments List -->
+<h4 class="mb-3">Completed Appointments (Ready for Invoicing)</h4>
+{% if appointments|length == 0 %}
+<div class="alert alert-info">
+  <h5>No completed appointments found.</h5>
+  <p class="mb-0">
+    There are no completed appointments ready for invoicing at this time.
+  </p>
+</div>
+{% else %}
+<div class="row">
+  {% for appointment in appointments %}
+  <div class="col-md-6 mb-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Appointment #{{ appointment.id }}</h5>
+      </div>
+      <div class="card-body">
+        <div class="mb-3">
+          <h6 class="text-muted mb-2">Customer Information</h6>
+          <p class="mb-1">
+            <strong>Name:</strong> {{ appointment.customer_name }}
+          </p>
+          <p class="mb-1">
+            <strong>Phone:</strong> {{ appointment.customer_phone }}
+          </p>
+          {% if appointment.customer %}
+          <p class="mb-1">
+            <strong>Customer ID:</strong> {{ appointment.customer.id }}
+          </p>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <h6 class="text-muted mb-2">Service Details</h6>
+          <p class="mb-1">
+            <strong>Service:</strong> {{ appointment.service.name }}
+          </p>
+          {% if appointment.service_record %}
+          <p class="mb-1">
+            <strong>Service Price:</strong> {{
+            "{:,.0f}".format(appointment.service_record.price) }} VND
+          </p>
+          {% else %}
+          <p class="mb-1">
+            <strong>Service Price:</strong> {{
+            "{:,.0f}".format(appointment.service.price) }} VND
+          </p>
+          {% endif %}
+          <p class="mb-1">
+            <strong>Date:</strong> {{
+            appointment.appointment_date.strftime('%Y-%m-%d') }}
+          </p>
+          <p class="mb-1">
+            <strong>Time:</strong> {{
+            appointment.appointment_time.strftime('%H:%M') }}
+          </p>
+          {% if appointment.employee %}
+          <p class="mb-1">
+            <strong>Employee:</strong> {{ appointment.employee.name }}
+          </p>
+          {% endif %}
+        </div>
+
+        {% if appointment.service_record %}
+        <div class="mb-3">
+          <h6 class="text-muted mb-2">Service Record</h6>
+          {% if appointment.service_record.actual_duration %}
+          <p class="mb-1">
+            <strong>Actual Duration:</strong> {{
+            appointment.service_record.actual_duration }} minutes
+          </p>
+          {% endif %} {% if appointment.service_record.notes %}
+          <p class="mb-1">
+            <strong>Notes:</strong> {{ appointment.service_record.notes }}
+          </p>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Invoice Creation Form -->
+        <div class="mt-3">
+          <button
+            class="btn btn-success btn-sm"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#invoiceForm{{ appointment.id }}"
+            aria-expanded="false"
+            aria-controls="invoiceForm{{ appointment.id }}"
+          >
+            Create Invoice
+          </button>
+        </div>
+
+        <div class="collapse mt-3" id="invoiceForm{{ appointment.id }}">
+          <div class="card card-body bg-light">
+            <form
+              method="POST"
+              action="{{ url_for('cashier') }}"
+              id="invoiceForm{{ appointment.id }}_form"
+            >
+              <input
+                type="hidden"
+                name="appointment_id"
+                value="{{ appointment.id }}"
+              />
+
+              <div class="mb-3">
+                <label
+                  for="service_price{{ appointment.id }}"
+                  class="form-label"
+                >
+                  Service Price (VND)
+                </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="service_price{{ appointment.id }}"
+                  value="{% if appointment.service_record %}{{ '{:,.0f}'.format(appointment.service_record.price) }}{% else %}{{ '{:,.0f}'.format(appointment.service.price) }}{% endif %}"
+                  readonly
+                  style="background-color: #e9ecef"
+                />
+              </div>
+
+              <div class="mb-3">
+                <label
+                  for="vat_percentage{{ appointment.id }}"
+                  class="form-label"
+                >
+                  VAT Percentage (%)
+                  <span class="text-muted"
+                    >(Default: {{ vat_settings.percentage }}%)</span
+                  >
+                </label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="vat_percentage{{ appointment.id }}"
+                  name="vat_percentage"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  value="{{ vat_settings.percentage }}"
+                  placeholder="Leave empty to use default"
+                />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Discount</label>
+                <div class="row">
+                  <div class="col-md-6">
+                    <label
+                      for="discount_percentage{{ appointment.id }}"
+                      class="form-label small"
+                    >
+                      Discount Percentage (%)
+                      <span class="text-muted"
+                        >(Max: {{ discount_settings.max_percentage }}%)</span
+                      >
+                    </label>
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="discount_percentage{{ appointment.id }}"
+                      name="discount_percentage"
+                      min="0"
+                      max="{{ discount_settings.max_percentage }}"
+                      step="0.01"
+                      placeholder="Enter percentage"
+                      oninput="updateDiscountAmount({{ appointment.id }})"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label
+                      for="discount_amount{{ appointment.id }}"
+                      class="form-label small"
+                    >
+                      Discount Amount (VND)
+                    </label>
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="discount_amount{{ appointment.id }}"
+                      name="discount_amount"
+                      min="0"
+                      step="0.01"
+                      placeholder="Enter amount"
+                      oninput="updateDiscountPercentage({{ appointment.id }})"
+                    />
+                  </div>
+                </div>
+                <small class="text-muted"
+                  >Enter either percentage or amount (not both)</small
+                >
+              </div>
+
+              <div class="mb-3">
+                <label
+                  for="payment_method{{ appointment.id }}"
+                  class="form-label"
+                >
+                  Payment Method
+                </label>
+                <select
+                  class="form-select"
+                  id="payment_method{{ appointment.id }}"
+                  name="payment_method"
+                >
+                  <option value="">Select Payment Method</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Credit Card">Credit Card</option>
+                  <option value="Debit Card">Debit Card</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <!-- Preview Section -->
+              <div class="mb-3 p-3 bg-white border rounded">
+                <h6 class="mb-2">Invoice Preview</h6>
+                <div class="row">
+                  <div class="col-6"><strong>Subtotal:</strong></div>
+                  <div
+                    class="col-6 text-end"
+                    id="preview_subtotal{{ appointment.id }}"
+                  >
+                    0 VND
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-6"><strong>VAT:</strong></div>
+                  <div
+                    class="col-6 text-end"
+                    id="preview_vat{{ appointment.id }}"
+                  >
+                    0 VND
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-6"><strong>Discount:</strong></div>
+                  <div
+                    class="col-6 text-end"
+                    id="preview_discount{{ appointment.id }}"
+                  >
+                    0 VND
+                  </div>
+                </div>
+                <hr />
+                <div class="row">
+                  <div class="col-6"><strong>Total:</strong></div>
+                  <div class="col-6 text-end">
+                    <strong id="preview_total{{ appointment.id }}"
+                      >0 VND</strong
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-success">
+                  Create Invoice
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#invoiceForm{{ appointment.id }}"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if pages > 1 %}
+<nav aria-label="Appointment pages" class="mt-4">
+  <ul class="pagination justify-content-center">
+    <li class="page-item {% if current_page <= 1 %}disabled{% endif %}">
+      <a
+        class="page-link"
+        href="{{ url_for('cashier', page=current_page-1 if current_page>1 else 1) }}"
+      >
+        Previous
+      </a>
+    </li>
+
+    {% for p in range(1, pages + 1) %}
+    <li class="page-item {% if current_page == p %}active{% endif %}">
+      <a class="page-link" href="{{ url_for('cashier', page=p) }}">{{ p }}</a>
+    </li>
+    {% endfor %}
+
+    <li class="page-item {% if current_page >= pages %}disabled{% endif %}">
+      <a
+        class="page-link"
+        href="{{ url_for('cashier', page=current_page+1 if current_page<pages else pages) }}"
+      >
+        Next
+      </a>
+    </li>
+  </ul>
+</nav>
+{% endif %} {% endif %}
+
+<script>
+  function updateDiscountAmount(appointmentId) {
+    const percentageInput = document.getElementById('discount_percentage' + appointmentId);
+    const amountInput = document.getElementById('discount_amount' + appointmentId);
+    const priceInput = document.getElementById('service_price' + appointmentId);
+
+    if (percentageInput.value && priceInput.value) {
+      const price = parseFloat(priceInput.value.replace(/,/g, ''));
+      const percentage = parseFloat(percentageInput.value);
+      const amount = (price * percentage / 100).toFixed(2);
+      amountInput.value = amount;
+      updatePreview(appointmentId);
+    }
+  }
+
+  function updateDiscountPercentage(appointmentId) {
+    const percentageInput = document.getElementById('discount_percentage' + appointmentId);
+    const amountInput = document.getElementById('discount_amount' + appointmentId);
+    const priceInput = document.getElementById('service_price' + appointmentId);
+
+    if (amountInput.value && priceInput.value) {
+      const price = parseFloat(priceInput.value.replace(/,/g, ''));
+      const amount = parseFloat(amountInput.value);
+      const percentage = (amount / price * 100).toFixed(2);
+      percentageInput.value = percentage;
+      updatePreview(appointmentId);
+    }
+  }
+
+  function updatePreview(appointmentId) {
+    const priceInput = document.getElementById('service_price' + appointmentId);
+    const vatInput = document.getElementById('vat_percentage' + appointmentId);
+    const discountAmountInput = document.getElementById('discount_amount' + appointmentId);
+
+    const price = parseFloat(priceInput.value.replace(/,/g, '')) || 0;
+    const vatPercentage = parseFloat(vatInput.value) || {{ vat_settings.percentage }};
+    const discountAmount = parseFloat(discountAmountInput.value) || 0;
+
+    const subtotal = Math.max(0, price - discountAmount);
+    const vatAmount = subtotal * (vatPercentage / 100);
+    const total = subtotal + vatAmount;
+
+    document.getElementById('preview_subtotal' + appointmentId).textContent = subtotal.toLocaleString('vi-VN') + ' VND';
+    document.getElementById('preview_vat' + appointmentId).textContent = vatAmount.toLocaleString('vi-VN') + ' VND';
+    document.getElementById('preview_discount' + appointmentId).textContent = discountAmount.toLocaleString('vi-VN') + ' VND';
+    document.getElementById('preview_total' + appointmentId).textContent = total.toLocaleString('vi-VN') + ' VND';
+  }
+
+  // Initialize preview on page load and add event listeners
+  document.addEventListener('DOMContentLoaded', function() {
+    {% for appointment in appointments %}
+    const vatInput{{ appointment.id }} = document.getElementById('vat_percentage{{ appointment.id }}');
+    const discountAmountInput{{ appointment.id }} = document.getElementById('discount_amount{{ appointment.id }}');
+    const discountPercentageInput{{ appointment.id }} = document.getElementById('discount_percentage{{ appointment.id }}');
+
+    if (vatInput{{ appointment.id }}) {
+      vatInput{{ appointment.id }}.addEventListener('input', function() { updatePreview({{ appointment.id }}); });
+    }
+    if (discountAmountInput{{ appointment.id }}) {
+      discountAmountInput{{ appointment.id }}.addEventListener('input', function() { updatePreview({{ appointment.id }}); });
+    }
+    if (discountPercentageInput{{ appointment.id }}) {
+      discountPercentageInput{{ appointment.id }}.addEventListener('input', function() { updatePreview({{ appointment.id }}); });
+    }
+
+    // Initial preview update
+    updatePreview({{ appointment.id }});
+    {% endfor %}
+  });
+</script>
+
+{% endblock %}

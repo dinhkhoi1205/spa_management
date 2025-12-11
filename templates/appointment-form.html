@@ -1,0 +1,155 @@
+{% extends "layout/base.html" %} {% block title %}Book Service{% endblock %} {%
+block content %}
+<div class="container py-4">
+  {% if not service %}
+  <div class="alert alert-danger">Service not found.</div>
+  {% else %} {% if submitted %}
+  <div class="alert alert-success" role="alert">
+    Your appointment request has been submitted. We will contact you shortly.
+  </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h3 class="card-title mb-3">Booking information</h3>
+
+          <form
+            method="post"
+            action="{{ url_for('book_service', service_id=service.id) }}"
+            novalidate
+          >
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="fullname" class="form-label"
+                  >Full name <span class="text-danger">*</span></label
+                >
+                <input
+                  type="text"
+                  class="form-control"
+                  id="fullname"
+                  name="fullname"
+                  value="{{ current_user.full_name if current_user.is_authenticated else '' }}"
+                  required
+                  placeholder="Enter your full name"
+                />
+              </div>
+
+              <div class="col-md-6">
+                <label for="phone" class="form-label"
+                  >Phone number <span class="text-danger">*</span></label
+                >
+                <input
+                  type="tel"
+                  class="form-control"
+                  id="phone"
+                  name="phone"
+                  value="{{ current_user.phone if current_user.is_authenticated and current_user.phone else '' }}"
+                  required
+                  placeholder="Enter your phone number"
+                />
+              </div>
+
+              <div class="col-md-6">
+                <label for="date" class="form-label">Date</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  id="date"
+                  name="date"
+                  required
+                />
+              </div>
+              <div class="col-md-6">
+                <label for="time" class="form-label">Time</label>
+                <input
+                  type="time"
+                  class="form-control"
+                  id="time"
+                  name="time"
+                  required
+                />
+              </div>
+
+              <div class="col-12">
+                <label for="notes" class="form-label">Notes (Optional)</label>
+                <textarea
+                  class="form-control"
+                  id="notes"
+                  name="notes"
+                  rows="4"
+                  placeholder="Add any special requests or notes for your booking..."
+                ></textarea>
+              </div>
+
+              <div class="col-12 d-flex gap-2 mt-2">
+                <a
+                  href="{{ url_for('service_detail', service_id=service.id) }}"
+                  class="btn btn-outline-secondary"
+                  >Back</a
+                >
+                <button type="submit" class="btn btn-primary">
+                  Submit booking
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card shadow-sm">
+        {% if service.image %}
+        <img
+          src="{{ service.image }}"
+          class="card-img-top"
+          alt="{{ service.name }}"
+          style="height: 220px; object-fit: cover"
+        />
+        {% endif %}
+        <div class="card-body">
+          <h4 class="card-title mb-2">{{ service.name }}</h4>
+          <div class="text-muted mb-2">{{ service.duration }}</div>
+          <div class="fw-semibold mb-3">
+            {{ "{:,.0f}".format(service.price) }} VND
+          </div>
+          {% if service.description %}
+          <p class="mb-0">{{ service.description }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if submitted and booking_data %}
+      <div class="card mt-4">
+        <div class="card-header">Submitted details</div>
+        <div class="card-body small">
+          <div class="row g-2">
+            <div class="col-12">
+              <strong>Name:</strong> {{ booking_data.fullname }}
+            </div>
+            <div class="col-12">
+              <strong>Phone:</strong> {{ booking_data.phone }}
+            </div>
+            <div class="col-6">
+              <strong>Date:</strong> {{ booking_data.date }}
+            </div>
+            <div class="col-6">
+              <strong>Time:</strong> {{ booking_data.time }}
+            </div>
+            {% if booking_data.notes %}
+            <div class="col-12">
+              <strong>Notes:</strong> {{ booking_data.notes }}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% endif %}
+</div>
+{% endblock %}

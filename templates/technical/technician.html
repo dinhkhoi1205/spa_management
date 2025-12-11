@@ -1,0 +1,211 @@
+{% extends "layout/base.html" %} {% block title %}Technician Dashboard{%
+endblock %} {% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Service Records Management</h2>
+</div>
+
+<!-- Confirmed Appointments List -->
+<h4 class="mb-3">Confirmed Appointments</h4>
+{% if appointments|length == 0 %}
+<div class="alert alert-info">
+  <h5>No confirmed appointments found.</h5>
+  <p class="mb-0">
+    There are no confirmed appointments to process at this time.
+  </p>
+</div>
+{% else %}
+<div class="row">
+  {% for appointment in appointments %}
+  <div class="col-md-6 mb-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0">Appointment #{{ appointment.id }}</h5>
+      </div>
+      <div class="card-body">
+        <div class="mb-3">
+          <h6 class="text-muted mb-2">Customer Information</h6>
+          <p class="mb-1">
+            <strong>Name:</strong> {{ appointment.customer_name }}
+          </p>
+          <p class="mb-1">
+            <strong>Phone:</strong> {{ appointment.customer_phone }}
+          </p>
+        </div>
+
+        <div class="mb-3">
+          <h6 class="text-muted mb-2">Service Details</h6>
+          <p class="mb-1">
+            <strong>Service:</strong> {{ appointment.service.name }}
+          </p>
+          <p class="mb-1">
+            <strong>Price:</strong> {{
+            "{:,.0f}".format(appointment.service.price) }} VND
+          </p>
+          <p class="mb-1">
+            <strong>Duration:</strong> {{ appointment.service.duration }}
+          </p>
+          <p class="mb-1">
+            <strong>Date:</strong> {{
+            appointment.appointment_date.strftime('%Y-%m-%d') }}
+          </p>
+          <p class="mb-1">
+            <strong>Time:</strong> {{
+            appointment.appointment_time.strftime('%H:%M') }}
+          </p>
+          {% if appointment.employee %}
+          <p class="mb-1">
+            <strong>Assigned Employee:</strong> {{ appointment.employee.name }}
+          </p>
+          {% endif %}
+        </div>
+
+        {% if appointment.notes %}
+        <div class="mb-3">
+          <h6 class="text-muted mb-2">Notes</h6>
+          <p class="mb-0">{{ appointment.notes }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Service Record Form -->
+        <div class="mt-3">
+          <button
+            class="btn btn-primary btn-sm"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#serviceRecordForm{{ appointment.id }}"
+            aria-expanded="false"
+            aria-controls="serviceRecordForm{{ appointment.id }}"
+          >
+            Create Service Record
+          </button>
+        </div>
+
+        <div class="collapse mt-3" id="serviceRecordForm{{ appointment.id }}">
+          <div class="card card-body bg-light">
+            <form method="POST" action="{{ url_for('technician') }}">
+              <input
+                type="hidden"
+                name="appointment_id"
+                value="{{ appointment.id }}"
+              />
+
+              <div class="mb-3">
+                <label for="price{{ appointment.id }}" class="form-label"
+                  >Service Price (VND) <span class="text-danger">*</span></label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="price{{ appointment.id }}"
+                  name="price"
+                  min="0"
+                  step="0.01"
+                  value="{{ '{:.2f}'.format(appointment.service.price) }}"
+                  required
+                />
+              </div>
+
+              <div class="mb-3">
+                <label
+                  for="actual_duration{{ appointment.id }}"
+                  class="form-label"
+                  >Actual Duration (minutes)</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="actual_duration{{ appointment.id }}"
+                  name="actual_duration"
+                  min="1"
+                  placeholder="Enter actual duration in minutes"
+                />
+              </div>
+
+              <div class="mb-3">
+                <label for="notes{{ appointment.id }}" class="form-label"
+                  >Service Notes</label
+                >
+                <textarea
+                  class="form-control"
+                  id="notes{{ appointment.id }}"
+                  name="notes"
+                  rows="3"
+                  placeholder="Enter service notes..."
+                ></textarea>
+              </div>
+
+              <div class="mb-3">
+                <label
+                  for="customer_feedback{{ appointment.id }}"
+                  class="form-label"
+                  >Customer Feedback</label
+                >
+                <textarea
+                  class="form-control"
+                  id="customer_feedback{{ appointment.id }}"
+                  name="customer_feedback"
+                  rows="2"
+                  placeholder="Enter customer feedback..."
+                ></textarea>
+              </div>
+
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-success">
+                  Complete Service & Update Appointment
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#serviceRecordForm{{ appointment.id }}"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if pages > 1 %}
+<nav aria-label="Appointment pages" class="mt-4">
+  <ul class="pagination justify-content-center">
+    <li class="page-item {% if current_page <= 1 %}disabled{% endif %}">
+      <a
+        class="page-link"
+        href="{{ url_for('technician', page=current_page-1 if current_page>1 else 1) }}"
+      >
+        Previous
+      </a>
+    </li>
+
+    {% for p in range(1, pages + 1) %}
+    <li class="page-item {% if current_page == p %}active{% endif %}">
+      <a
+        class="page-link"
+        href="{{ url_for('technician', page=p) }}"
+        >{{ p }}</a
+      >
+    </li>
+    {% endfor %}
+
+    <li class="page-item {% if current_page >= pages %}disabled{% endif %}">
+      <a
+        class="page-link"
+        href="{{ url_for('technician', page=current_page+1 if current_page<pages else pages) }}"
+      >
+        Next
+      </a>
+    </li>
+  </ul>
+</nav>
+{% endif %}
+{% endif %}
+
+{% endblock %}

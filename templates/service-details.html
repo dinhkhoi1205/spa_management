@@ -1,0 +1,36 @@
+<!-- Service Details Page -->
+{% extends "layout/base.html" %} {% block title %}Service Details{% endblock %}
+{% block content %}
+<div class="container py-4">
+  {% if service %}
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow">
+        {% if service.image %}
+        <img
+          src="{{ service.image }}"
+          alt="{{ service.name }}"
+          class="card-img-top mb-4"
+          style="height: 320px; object-fit: cover"
+        />
+        {% endif %}
+        <div class="card-body">
+          <h2 class="card-title mb-3">{{ service.name }}</h2>
+          <h5 class="mb-2 text-muted">
+            {{ service.duration }} | {{ "{:,.0f}".format(service.price) }} VND
+          </h5>
+          <p class="mb-4">{{ service.description }}</p>
+          <div class="text-center">
+            <a href="/book/{{ service.id }}" class="btn btn-primary px-4"
+              >Book</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="alert alert-danger">Service not found.</div>
+  {% endif %}
+</div>
+{% endblock %}

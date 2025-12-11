@@ -1,0 +1,164 @@
+[
+    {
+        "id": 1,
+        "cate_id": 1,
+        "name": "Swedish Massage",
+        "duration": "60 min",
+        "price": 400000,
+        "description": "Gentle, relaxing full-body massage with long, flowing strokes",
+        "image": "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800"
+    },
+    {
+        "id": 2,
+        "cate_id": 1,
+        "name": "Deep Tissue Massage",
+        "duration": "75 min",
+        "price": 500000,
+        "description": "Intense pressure to release chronic muscle tension and knots",
+        "image": "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=800"
+    },
+    {
+        "id": 3,
+        "cate_id": 1,
+        "name": "Hot Stone Massage",
+        "duration": "90 min",
+        "price": 600000,
+        "description": "Heated stones combined with massage for deep relaxation",
+        "image": "https://images.unsplash.com/photo-1600334129128-685c5582fd35?w=800"
+    },
+    {
+        "id": 4,
+        "cate_id": 1,
+        "name": "Aromatherapy Massage",
+        "duration": "60 min",
+        "price": 450000,
+        "description": "Massage with essential oils tailored to your needs",
+        "image": "https://images.unsplash.com/photo-1610044022014-c6e17b8768fc?w=800"
+    },
+    {
+        "id": 5,
+        "cate_id": 1,
+        "name": "Thai Massage",
+        "duration": "90 min",
+        "price": 550000,
+        "description": "Ancient stretching technique for flexibility and energy flow",
+        "image": "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800"
+    },
+    {
+        "id": 6,
+        "cate_id": 1,
+        "name": "Prenatal Massage",
+        "duration": "60 min",
+        "price": 475000,
+        "description": "Gentle massage designed for expecting mothers",
+        "image": "https://images.unsplash.com/photo-1591343395902-72c0d43a4ab8?w=800"
+    },
+    {
+        "id": 7,
+        "cate_id": 2,
+        "name": "Classic European Facial",
+        "duration": "60 min",
+        "price": 425000,
+        "description": "Deep cleansing facial with exfoliation and hydrating mask",
+        "image": "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800"
+    },
+    {
+        "id": 8,
+        "cate_id": 2,
+        "name": "Anti-Aging Facial",
+        "duration": "75 min",
+        "price": 600000,
+        "description": "Advanced treatment to reduce fine lines and wrinkles",
+        "image": "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=800"
+    },
+    {
+        "id": 9,
+        "cate_id": 2,
+        "name": "Acne Treatment Facial",
+        "duration": "60 min",
+        "price": 475000,
+        "description": "Specialized treatment for acne-prone skin with extractions",
+        "image": "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=800"
+    },
+    {
+        "id": 10,
+        "cate_id": 2,
+        "name": "Hydrating Facial",
+        "duration": "60 min",
+        "price": 450000,
+        "description": "Intense hydration for dry, dehydrated skin",
+        "image": "https://images.unsplash.com/photo-1552693673-1bf958298935?w=800"
+    },
+    {
+        "id": 11,
+        "cate_id": 2,
+        "name": "Brightening Facial",
+        "duration": "60 min",
+        "price": 500000,
+        "description": "Vitamin C treatment to even skin tone and reduce dark spots",
+        "image": "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=800"
+    },
+    {
+        "id": 12,
+        "cate_id": 2,
+        "name": "Gentlemen's Facial",
+        "duration": "45 min",
+        "price": 375000,
+        "description": "Tailored facial treatment designed for men's skin",
+        "image": "https://images.unsplash.com/photo-1621607217981-1e0d67b2e9c8?w=800"
+    },
+    {
+        "id": 13,
+        "cate_id": 3,
+        "name": "Body Scrub",
+        "duration": "45 min",
+        "price": 350000,
+        "description": "Exfoliating treatment to remove dead skin and reveal soft, smooth skin",
+        "image": "https://images.unsplash.com/photo-1596178060672-7a80dc8fef43?w=800"
+    },
+    {
+        "id": 14,
+        "cate_id": 3,
+        "name": "Body Wrap",
+        "duration": "60 min",
+        "price": 475000,
+        "description": "Detoxifying wrap with nourishing ingredients",
+        "image": "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800"
+    },
+    {
+        "id": 15,
+        "cate_id": 3,
+        "name": "Mud Therapy",
+        "duration": "75 min",
+        "price": 550000,
+        "description": "Mineral-rich mud treatment for skin purification",
+        "image": "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=800"
+    },
+    {
+        "id": 16,
+        "cate_id": 3,
+        "name": "Seaweed Body Treatment",
+        "duration": "60 min",
+        "price": 500000,
+        "description": "Oceanic treatment with seaweed for skin vitality",
+        "image": "https://images.unsplash.com/photo-1560750588-73207b1ef5b8?w=800"
+    },
+    {
+        "id": 17,
+        "cate_id": 3,
+        "name": "Sugar Scrub & Massage",
+        "duration": "90 min",
+        "price": 650000,
+        "description": "Gentle sugar exfoliation followed by relaxing massage",
+        "image": "https://images.unsplash.com/photo-1595436263509-9c28c12e730d?w=800"
+    },
+    {
+        "id": 18,
+        "cate_id": 3,
+        "name": "Cellulite Treatment",
+        "duration": "60 min",
+        "price": 575000,
+        "description": "Specialized treatment to reduce the appearance of cellulite",
+        "image": "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=800"
+    }
+]
