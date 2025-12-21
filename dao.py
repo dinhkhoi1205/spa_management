@@ -1,6 +1,6 @@
 from __init__ import app, db
 from models import Category, Service, Appointment, AppointmentStatus, Employee, ServiceRecord, Invoice, InvoiceItem, VAT, Discount
-from datetime import datetime
+from datetime import datetime, timedelta
 
 def load_categories():
     return Category.query.all()
@@ -75,6 +75,78 @@ def create_customer_appointment(service_id, fullname, phone, date_str, time_str,
         appointment_date = datetime.strptime(date_str, '%Y-%m-%d').date()
         appointment_time = datetime.strptime(time_str, '%H:%M').time()
         
+        # Combine date and time for easier time calculations
+        requested_datetime = datetime.combine(appointment_date, appointment_time)
+        
+        # Check if there's already an appointment for the same service at the same date and time
+        # or within 1 hour (before or after)
+        existing_appointments = Appointment.query.filter(
+            Appointment.service_id == service_id,
+            Appointment.appointment_date == appointment_date,
+            Appointment.status != AppointmentStatus.CANCELLED
+        ).all()
+        
+        # Check for conflicts (same time or within 1 hour)
+        conflicting_appointment = None
+        for existing in existing_appointments:
+            existing_datetime = datetime.combine(existing.appointment_date, existing.appointment_time)
+            time_diff = abs((requested_datetime - existing_datetime).total_seconds() / 3600)  # difference in hours
+            
+            if time_diff < 1.0:  # Less than 1 hour apart
+                conflicting_appointment = existing
+                break
+        
+        if conflicting_appointment:
+            # Calculate suggested times (1 hour before and after the conflicting appointment)
+            conflicting_datetime = datetime.combine(conflicting_appointment.appointment_date, conflicting_appointment.appointment_time)
+            
+            # Suggest 1 hour before
+            suggested_time_before = (conflicting_datetime - timedelta(hours=1)).time()
+            suggested_time_after = (conflicting_datetime + timedelta(hours=1)).time()
+            
+            # Check if suggested times are available (not conflicting with other appointments)
+            available_suggestions = []
+            
+            # Check time before
+            before_datetime = datetime.combine(appointment_date, suggested_time_before)
+            before_conflict = False
+            for existing in existing_appointments:
+                if existing.id == conflicting_appointment.id:
+                    continue
+                existing_datetime = datetime.combine(existing.appointment_date, existing.appointment_time)
+                time_diff = abs((before_datetime - existing_datetime).total_seconds() / 3600)
+                if time_diff < 1.0:
+                    before_conflict = True
+                    break
+            
+            if not before_conflict and suggested_time_before.hour >= 0:
+                available_suggestions.append(suggested_time_before.strftime('%H:%M'))
+            
+            # Check time after
+            after_datetime = datetime.combine(appointment_date, suggested_time_after)
+            after_conflict = False
+            for existing in existing_appointments:
+                if existing.id == conflicting_appointment.id:
+                    continue
+                existing_datetime = datetime.combine(existing.appointment_date, existing.appointment_time)
+                time_diff = abs((after_datetime - existing_datetime).total_seconds() / 3600)
+                if time_diff < 1.0:
+                    after_conflict = True
+                    break
+            
+            if not after_conflict and suggested_time_after.hour < 24:
+                available_suggestions.append(suggested_time_after.strftime('%H:%M'))
+            
+            # Build error message
+            conflict_time = conflicting_appointment.appointment_time.strftime('%H:%M')
+            error_msg = f'This service has been booked at {conflict_time}. Please choose a different time at least 1 hour away.'
+            
+            if available_suggestions:
+                suggestions_str = ' or '.join(available_suggestions)
+                error_msg += f' Suggested available times: {suggestions_str}.'
+            
+            return False, None, error_msg
+        
         # Get first available active employee
         employee = Employee.query.filter_by(is_active=True).first()
         if not employee:
@@ -121,6 +193,78 @@ def create_receptionist_appointment(customer_name, customer_phone, service_id, a
             status = AppointmentStatus[status_str] if status_str else AppointmentStatus.PENDING
         except (KeyError, ValueError):
             status = AppointmentStatus.PENDING
+        
+        # Combine date and time for easier time calculations
+        requested_datetime = datetime.combine(appointment_date, appointment_time)
+        
+        # Check if there's already an appointment for the same service at the same date and time
+        # or within 1 hour (before or after)
+        existing_appointments = Appointment.query.filter(
+            Appointment.service_id == int(service_id),
+            Appointment.appointment_date == appointment_date,
+            Appointment.status != AppointmentStatus.CANCELLED
+        ).all()
+        
+        # Check for conflicts (same time or within 1 hour)
+        conflicting_appointment = None
+        for existing in existing_appointments:
+            existing_datetime = datetime.combine(existing.appointment_date, existing.appointment_time)
+            time_diff = abs((requested_datetime - existing_datetime).total_seconds() / 3600)  # difference in hours
+            
+            if time_diff < 1.0:  # Less than 1 hour apart
+                conflicting_appointment = existing
+                break
+        
+        if conflicting_appointment:
+            # Calculate suggested times (1 hour before and after the conflicting appointment)
+            conflicting_datetime = datetime.combine(conflicting_appointment.appointment_date, conflicting_appointment.appointment_time)
+            
+            # Suggest 1 hour before
+            suggested_time_before = (conflicting_datetime - timedelta(hours=1)).time()
+            suggested_time_after = (conflicting_datetime + timedelta(hours=1)).time()
+            
+            # Check if suggested times are available (not conflicting with other appointments)
+            available_suggestions = []
+            
+            # Check time before
+            before_datetime = datetime.combine(appointment_date, suggested_time_before)
+            before_conflict = False
+            for existing in existing_appointments:
+                if existing.id == conflicting_appointment.id:
+                    continue
+                existing_datetime = datetime.combine(existing.appointment_date, existing.appointment_time)
+                time_diff = abs((before_datetime - existing_datetime).total_seconds() / 3600)
+                if time_diff < 1.0:
+                    before_conflict = True
+                    break
+            
+            if not before_conflict and suggested_time_before.hour >= 0:
+                available_suggestions.append(suggested_time_before.strftime('%H:%M'))
+            
+            # Check time after
+            after_datetime = datetime.combine(appointment_date, suggested_time_after)
+            after_conflict = False
+            for existing in existing_appointments:
+                if existing.id == conflicting_appointment.id:
+                    continue
+                existing_datetime = datetime.combine(existing.appointment_date, existing.appointment_time)
+                time_diff = abs((after_datetime - existing_datetime).total_seconds() / 3600)
+                if time_diff < 1.0:
+                    after_conflict = True
+                    break
+            
+            if not after_conflict and suggested_time_after.hour < 24:
+                available_suggestions.append(suggested_time_after.strftime('%H:%M'))
+            
+            # Build error message
+            conflict_time = conflicting_appointment.appointment_time.strftime('%H:%M')
+            error_msg = f'This service has been booked at {conflict_time}. Please choose a different time at least 1 hour away.'
+            
+            if available_suggestions:
+                suggestions_str = ' or '.join(available_suggestions)
+                error_msg += f' Suggested available times: {suggestions_str}.'
+            
+            return False, None, error_msg
         
         # If employee is provided, validate it
         if employee_id:
