@@ -406,6 +406,15 @@ def create_service_record(appointment_id, actual_duration=None, price=None, note
         if appointment.service_record:
             return False, None, 'Service record already exists for this appointment.'
         
+        # Validate actual_duration if provided
+        if actual_duration:
+            try:
+                duration_value = int(actual_duration)
+                if duration_value < 15 or duration_value > 120:
+                    return False, None, 'Actual duration must be between 15 and 120 minutes.'
+            except ValueError:
+                return False, None, 'Invalid duration format. Please enter a number between 15 and 120 minutes.'
+        
         # Use service price if price not provided
         final_price = float(price) if price else appointment.service.price
         

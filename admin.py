@@ -184,6 +184,12 @@ class ServiceRecordView(SecureModelView):
     create_modal = True
     edit_modal = True
     can_view_details = True
+    
+    def on_model_change(self, form, model, is_created):
+        """Validate actual_duration when creating or editing service records"""
+        if model.actual_duration is not None:
+            if model.actual_duration < 15 or model.actual_duration > 120:
+                raise Exception('Actual duration must be between 15 and 120 minutes.')
 
 class InvoiceView(SecureModelView):
     column_list = ["id", "invoice_number", "customer", "subtotal", "vat_percentage", "vat_amount", "discount_amount", "total_amount", "payment_method", "created_at"]
